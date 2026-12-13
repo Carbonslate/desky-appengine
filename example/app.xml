@@ -1,0 +1,37 @@
+<Window title="Desky UI Demo" width="680" height="540">
+
+    <StackPanel id="container">
+
+        <Text id="heading">Welcome to Desky</Text>
+
+        <Text id="description">
+            Build native desktop applications with XML, JSON and JavaScript.
+        </Text>
+
+        <Border id="card">
+
+            <StackPanel id="cardContent">
+
+                <Text id="label">Your name</Text>
+
+                <TextBox id="nameInput">Developer</TextBox>
+
+                <Button id="helloButton">
+                    Say hello
+                </Button>
+
+                <Text id="output">Ready.</Text>
+
+                <ProgressBar id="progress" value="0"/>
+
+            </StackPanel>
+
+        </Border>
+
+        <Text id="footer">
+            Powered by Desky AppEngine
+        </Text>
+
+    </StackPanel>
+
+</Window>

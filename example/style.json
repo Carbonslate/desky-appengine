@@ -1,0 +1,107 @@
+{
+  "Window": {
+    "background": "#18181B"
+  },
+
+  "Text": {
+    "fontFamily": "Segoe UI",
+    "fontSize": 14,
+    "foreground": "#FAFAFA"
+  },
+
+  "Button": {
+    "background": "#2563EB",
+    "foreground": "#FFFFFF",
+    "borderRadius": 8,
+    "borderWidth": 0,
+    "padding": [12, 20],
+    "fontFamily": "Segoe UI",
+    "fontSize": 14,
+    "fontWeight": "semibold",
+    "cursor": "pointer",
+
+    "hover": {
+      "background": "#1D4ED8"
+    },
+
+    "pressed": {
+      "background": "#1E40AF"
+    },
+
+    "disabled": {
+      "opacity": 0.5
+    }
+  },
+
+  "TextBox": {
+    "background": "#18181B",
+    "foreground": "#FFFFFF",
+    "borderColor": "#3F3F46",
+    "borderWidth": 1,
+    "borderRadius": 8,
+    "padding": [12, 14],
+    "fontFamily": "Segoe UI",
+    "fontSize": 14,
+    "cursor": "text",
+
+    "hover": {
+      "borderColor": "#71717A"
+    },
+
+    "focus": {
+      "borderColor": "#3B82F6"
+    },
+
+    "disabled": {
+      "opacity": 0.5
+    }
+  },
+
+  "#container": {
+    "margin": 32,
+    "gap": 14
+  },
+
+  "#heading": {
+    "fontSize": 30,
+    "fontWeight": "bold"
+  },
+
+  "#description": {
+    "foreground": "#A1A1AA",
+    "fontSize": 15
+  },
+
+  "#card": {
+    "background": "#27272A",
+    "borderColor": "#3F3F46",
+    "borderWidth": 1,
+    "borderRadius": 12,
+    "padding": 24,
+    "margin": [8, 0]
+  },
+
+  "#cardContent": {
+    "gap": 12
+  },
+
+  "#label": {
+    "fontWeight": "medium"
+  },
+
+  "#output": {
+    "foreground": "#93C5FD"
+  },
+
+  "#progress": {
+    "height": 8,
+    "background": "#3F3F46",
+    "foreground": "#2563EB"
+  },
+
+  "#footer": {
+    "fontSize": 12,
+    "foreground": "#71717A",
+    "textAlignment": "center"
+  }
+}
