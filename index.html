@@ -1,0 +1,1850 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Build native Windows desktop applications with Desky AppEngine.">
+    <title>Desky AppEngine</title>
+
+    <script>
+        try {
+            document.documentElement.dataset.theme =
+                localStorage.getItem("desky-theme") || "system";
+        } catch {}
+    </script>
+
+    <style>
+        :root {
+            color-scheme: light;
+
+            --bg: #ffffff;
+            --surface: #f5f7fa;
+            --surface-hover: #edf0f5;
+            --border: #dfe4eb;
+            --text: #101820;
+            --muted: #626d7c;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --header: rgba(255, 255, 255, .88);
+            --code-bg: #101820;
+            --code-text: #e2e8f0;
+            --shadow: 0 8px 32px rgba(0, 0, 0, .06);
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+
+            --bg: #101419;
+            --surface: #181e26;
+            --surface-hover: #222a35;
+            --border: #2c3541;
+            --text: #f0f3f8;
+            --muted: #a0aaba;
+            --accent: #6495ff;
+            --accent-hover: #82a9ff;
+            --header: rgba(16, 20, 25, .88);
+            --code-bg: #0b0f14;
+            --code-text: #dbe4ef;
+            --shadow: 0 8px 32px rgba(0, 0, 0, .2);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root[data-theme="system"] {
+                color-scheme: dark;
+
+                --bg: #101419;
+                --surface: #181e26;
+                --surface-hover: #222a35;
+                --border: #2c3541;
+                --text: #f0f3f8;
+                --muted: #a0aaba;
+                --accent: #6495ff;
+                --accent-hover: #82a9ff;
+                --header: rgba(16, 20, 25, .88);
+                --code-bg: #0b0f14;
+                --code-text: #dbe4ef;
+                --shadow: 0 8px 32px rgba(0, 0, 0, .2);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 110px;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.65;
+            transition: background .25s, color .25s;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button, a, select {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        svg {
+            flex-shrink: 0;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: auto;
+            padding: 0 32px;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--header);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            transition: background .25s, border-color .25s;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            min-height: 72px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 650;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .brand svg {
+            width: 36px;
+            height: 36px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            font-size: 14px;
+            transition: color .2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Theme selector */
+
+        .theme-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .theme-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13px;
+            transition: background .2s, border-color .2s;
+        }
+
+        .theme-trigger:hover {
+            background: var(--surface-hover);
+        }
+
+        .theme-trigger svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 170px;
+            padding: 5px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(.97);
+            transform-origin: top right;
+            transition: opacity .18s, transform .18s,
+                        visibility .18s;
+        }
+
+        .theme-menu.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 12px;
+            background: transparent;
+            color: var(--text);
+            border: none;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .theme-option:hover,
+        .theme-option.selected {
+            background: var(--surface);
+        }
+
+        .theme-option.selected {
+            color: var(--accent);
+        }
+
+        .theme-option svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .theme-option .check {
+            margin-left: auto;
+            opacity: 0;
+        }
+
+        .theme-option.selected .check {
+            opacity: 1;
+        }
+
+        /* Hero */
+
+        .hero {
+            padding: 100px 0;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-logo {
+            width: 76px;
+            height: 76px;
+            margin-bottom: 24px;
+            animation: appear .65s both;
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            font-size: clamp(40px, 5vw, 66px);
+            font-weight: 650;
+            letter-spacing: -2.8px;
+            line-height: 1.12;
+            animation: appear .65s .08s both;
+        }
+
+        h2 {
+            font-size: 34px;
+            font-weight: 650;
+            letter-spacing: -1px;
+            margin: 0 0 16px;
+        }
+
+        h3 {
+            font-size: 20px;
+            margin: 0 0 12px;
+            font-weight: 600;
+        }
+
+        .hero-description {
+            color: var(--muted);
+            font-size: 19px;
+            max-width: 600px;
+            margin: 0 0 30px;
+            animation: appear .65s .16s both;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            animation: appear .65s .24s both;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 22px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background .2s, transform .2s,
+                        border-color .2s;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+        }
+
+        .button:active {
+            transform: scale(.97);
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .secondary:hover {
+            background: var(--surface-hover);
+        }
+
+        .install-command {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            max-width: 500px;
+            margin-top: 28px;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            animation: appear .65s .32s both;
+        }
+
+        code, pre {
+            font-family: "Cascadia Code", Consolas, monospace;
+        }
+
+        .install-command code {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .copy-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: background .2s, color .2s;
+        }
+
+        .copy-button:hover {
+            background: var(--surface-hover);
+            color: var(--accent);
+        }
+
+        .copy-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Illustrative application window */
+
+        .preview-wrapper {
+            animation: windowAppear .85s .15s both;
+        }
+
+        .app-preview {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .preview-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 42px;
+            padding: 0 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .preview-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-title svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+            color: var(--muted);
+        }
+
+        .window-controls svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .preview-body {
+            padding: 32px;
+            min-height: 300px;
+            background: var(--bg);
+        }
+
+        .preview-body h3 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .preview-body p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .preview-input {
+            width: 100%;
+            margin: 14px 0;
+            padding: 11px 13px;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .preview-input:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .preview-action {
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 5px;
+            padding: 9px 20px;
+            font-size: 14px;
+            transition: background .2s, transform .2s;
+        }
+
+        .preview-action:hover {
+            background: #1d4ed8;
+        }
+
+        .preview-action:active {
+            transform: scale(.96);
+        }
+
+        .preview-status {
+            min-height: 24px;
+            margin-top: 18px;
+        }
+
+        .preview-caption {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin: 14px 0 0;
+        }
+
+        /* Sections */
+
+        section {
+            padding: 80px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-description {
+            color: var(--muted);
+            margin: 0 0 32px;
+            max-width: 700px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            transition: background .25s, border-color .25s,
+                        transform .25s, box-shadow .25s;
+        }
+
+        .feature:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--accent);
+        }
+
+        .feature-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .feature p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Code editor */
+
+        .editor {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .editor-tabs {
+            display: flex;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 14px 24px;
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: transparent;
+            color: var(--muted);
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            transition: color .2s, background .2s,
+                        border-color .2s;
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .tab.active {
+            color: var(--accent);
+            background: var(--bg);
+            border-bottom-color: var(--accent);
+        }
+
+        .editor-content {
+            position: relative;
+            background: var(--code-bg);
+            color: var(--code-text);
+        }
+
+        .editor-content pre {
+            min-height: 340px;
+            padding-top: 52px;
+        }
+
+        pre {
+            margin: 0;
+            padding: 26px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.8;
+            tab-size: 4;
+        }
+
+        .editor-copy {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            color: #cbd5e1;
+            background: #263442;
+        }
+
+        .editor-copy:hover {
+            background: #344456;
+            color: white;
+        }
+
+        .code-animation {
+            animation: codeAppear .22s both;
+        }
+
+        .command {
+            background: var(--code-bg);
+            color: var(--code-text);
+            border-radius: 8px;
+            margin: 16px 0 28px;
+        }
+
+        .command pre {
+            padding: 18px 22px;
+        }
+
+        /* API */
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 15px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--surface);
+            font-weight: 600;
+        }
+
+        td code {
+            color: var(--accent);
+        }
+
+        tbody tr {
+            transition: background .15s;
+        }
+
+        tbody tr:hover {
+            background: var(--surface);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .packaging-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .packaging-grid p {
+            color: var(--muted);
+        }
+
+        .requirements {
+            color: var(--muted);
+            padding-left: 22px;
+        }
+
+        .requirements li {
+            margin: 8px 0;
+        }
+
+        /* Footer */
+
+        footer {
+            padding: 34px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /* Animations */
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes windowAppear {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes codeAppear {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            opacity: 1;
+            transform: none;
+        }
+
+        .animations-enabled .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity .55s, transform .55s;
+        }
+
+        .animations-enabled .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .features .reveal:nth-child(2),
+        .features .reveal:nth-child(5) {
+            transition-delay: .08s;
+        }
+
+        .features .reveal:nth-child(3),
+        .features .reveal:nth-child(6) {
+            transition-delay: .16s;
+        }
+
+        /* Responsive layout */
+
+        @media (max-width: 1000px) {
+            .hero-grid {
+                gap: 36px;
+            }
+
+            .nav-links {
+                gap: 16px;
+            }
+
+            .theme-label {
+                display: none;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 64px 0;
+            }
+
+            .preview-wrapper {
+                max-width: 550px;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            nav {
+                flex-wrap: wrap;
+                gap: 14px;
+                padding: 14px 0;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 4px;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+            }
+
+            .theme-label {
+                display: inline;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            .features,
+            .packaging-grid {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 50px 0;
+            }
+
+            h1 {
+                letter-spacing: -1.8px;
+            }
+
+            h2 {
+                font-size: 28px;
+            }
+
+            .hero-description {
+                font-size: 17px;
+            }
+
+            .theme-label {
+                display: none;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .tab {
+                padding: 12px 16px;
+                font-size: 12px;
+            }
+
+            pre {
+                padding: 20px 16px;
+                font-size: 12px;
+            }
+
+            .preview-body {
+                padding: 24px;
+            }
+
+            .footer-links {
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+
+            .animations-enabled .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Embedded SVG icons -->
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         style="position:absolute;width:0;height:0;overflow:hidden"
+         aria-hidden="true">
+
+        <symbol id="logo" viewBox="0 0 120 120">
+            <rect width="120" height="120" rx="24" fill="#2563EB"/>
+            <g fill="none" stroke="white" stroke-width="6"
+               stroke-linecap="round" stroke-linejoin="round">
+                <rect x="19" y="24" width="82" height="72" rx="10"/>
+                <path d="M19 42H101 M49 55L35 68L49 81
+                         M71 55L85 68L71 81"/>
+            </g>
+        </symbol>
+
+        <symbol id="sun" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2
+                         M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>
+            </g>
+        </symbol>
+
+        <symbol id="moon" viewBox="0 0 24 24">
+            <path d="M20.5 15A9 9 0 0 1 9 3.5
+                     9 9 0 1 0 20.5 15Z"
+                  fill="none" stroke="currentColor"
+                  stroke-width="1.7" stroke-linejoin="round"/>
+        </symbol>
+
+        <symbol id="monitor" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round">
+                <rect x="3" y="3" width="18" height="14" rx="2"/>
+                <path d="M12 17v4M8 21h8"/>
+            </g>
+        </symbol>
+
+        <symbol id="chevron" viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6"
+                  fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round"/>
+        </symbol>
+
+        <symbol id="check" viewBox="0 0 24 24">
+            <path d="m5 12 4 4L19 6"
+                  fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round"/>
+        </symbol>
+
+        <symbol id="copy" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="8" y="8" width="12" height="12" rx="2"/>
+                <path d="M16 8V5a1 1 0 0 0-1-1H5
+                         a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>
+            </g>
+        </symbol>
+
+        <symbol id="window" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M3 9h18"/>
+            </g>
+        </symbol>
+
+        <symbol id="code" viewBox="0 0 24 24">
+            <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"
+                  fill="none" stroke="currentColor"
+                  stroke-width="1.7" stroke-linecap="round"/>
+        </symbol>
+
+        <symbol id="braces" viewBox="0 0 24 24">
+            <path d="M9 3H6v7l-3 2 3 2v7h3
+                     M15 3h3v7l3 2-3 2v7h-3"
+                  fill="none" stroke="currentColor"
+                  stroke-width="1.7" stroke-linejoin="round"/>
+        </symbol>
+
+        <symbol id="bolt" viewBox="0 0 24 24">
+            <path d="m13 2-9 12h7l-1 8 10-12h-7z"
+                  fill="none" stroke="currentColor"
+                  stroke-width="1.7" stroke-linejoin="round"/>
+        </symbol>
+
+        <symbol id="terminal" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path d="m7 8 4 4-4 4m7 0h4"/>
+            </g>
+        </symbol>
+
+        <symbol id="package" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linejoin="round">
+                <path d="m3 7 9-5 9 5v10l-9 5-9-5z"/>
+                <path d="m3 7 9 5 9-5M12 12v10"/>
+            </g>
+        </symbol>
+
+        <symbol id="arrow" viewBox="0 0 24 24">
+            <path d="M4 12h16m-6-6 6 6-6 6"
+                  fill="none" stroke="currentColor"
+                  stroke-width="1.7" stroke-linecap="round"/>
+        </symbol>
+
+    </svg>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a class="brand" href="#">
+                    <svg><use href="#logo"/></svg>
+                    desky-appengine
+                </a>
+
+                <div class="nav-links">
+                    <a href="#features">Features</a>
+                    <a href="#getting-started">Get started</a>
+                    <a href="#api">API</a>
+                    <a href="#packaging">Packaging</a>
+                    <a href="https://www.npmjs.com/package/desky-appengine"
+                       target="_blank"
+                       rel="noopener noreferrer">npm</a>
+                </div>
+
+                <div class="theme-wrapper" id="theme-wrapper">
+
+                    <button class="theme-trigger"
+                            id="theme-trigger"
+                            aria-label="Change color theme"
+                            aria-expanded="false"
+                            aria-controls="theme-menu">
+                        <svg>
+                            <use id="theme-icon" href="#monitor"/>
+                        </svg>
+                        <span class="theme-label"
+                              id="theme-label">System</span>
+                        <svg style="width:13px;height:13px">
+                            <use href="#chevron"/>
+                        </svg>
+                    </button>
+
+                    <div class="theme-menu" id="theme-menu">
+
+                        <button class="theme-option"
+                                data-theme-value="light">
+                            <svg><use href="#sun"/></svg>
+                            Light
+                            <svg class="check"><use href="#check"/></svg>
+                        </button>
+
+                        <button class="theme-option"
+                                data-theme-value="dark">
+                            <svg><use href="#moon"/></svg>
+                            Dark
+                            <svg class="check"><use href="#check"/></svg>
+                        </button>
+
+                        <button class="theme-option"
+                                data-theme-value="system">
+                            <svg><use href="#monitor"/></svg>
+                            System
+                            <svg class="check"><use href="#check"/></svg>
+                        </button>
+
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="hero">
+            <div class="container hero-grid">
+
+                <div>
+                    <svg class="hero-logo">
+                        <use href="#logo"/>
+                    </svg>
+
+                    <h1>Build native desktop applications.</h1>
+
+                    <p class="hero-description">
+                        Desky AppEngine is a Windows desktop
+                        application framework using XML,
+                        JSON and JavaScript.
+                    </p>
+
+                    <div class="actions">
+
+                        <a href="#getting-started"
+                           class="button primary">
+                            Get started
+                            <svg width="17" height="17">
+                                <use href="#arrow"/>
+                            </svg>
+                        </a>
+
+                        <a href="https://www.npmjs.com/package/desky-appengine"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="button secondary">
+                            View on npm
+                        </a>
+
+                    </div>
+
+                    <div class="install-command">
+                        <code>npm install -g desky-appengine</code>
+
+                        <button class="copy-button"
+                                data-copy="npm install -g desky-appengine">
+                            <svg><use href="#copy"/></svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="preview-wrapper">
+
+                    <div class="app-preview">
+
+                        <div class="preview-titlebar">
+
+                            <div class="preview-title">
+                                <svg><use href="#logo"/></svg>
+                                Example Application
+                            </div>
+
+                            <div class="window-controls"
+                                 aria-hidden="true">
+
+                                <svg viewBox="0 0 12 12">
+                                    <path d="M1 6h10"
+                                          stroke="currentColor"/>
+                                </svg>
+
+                                <svg viewBox="0 0 12 12">
+                                    <rect x="1" y="1" width="10"
+                                          height="10" fill="none"
+                                          stroke="currentColor"/>
+                                </svg>
+
+                                <svg viewBox="0 0 12 12">
+                                    <path d="m1 1 10 10M11 1 1 11"
+                                          stroke="currentColor"/>
+                                </svg>
+
+                            </div>
+                        </div>
+
+                        <div class="preview-body">
+
+                            <h3>Hello, Desky.</h3>
+
+                            <p>Enter your name to get started.</p>
+
+                            <form id="preview-form">
+
+                                <input class="preview-input"
+                                       id="preview-name"
+                                       aria-label="Your name"
+                                       placeholder="Your name"
+                                       autocomplete="off">
+
+                                <button class="preview-action"
+                                        type="submit">
+                                    Continue
+                                </button>
+
+                            </form>
+
+                            <p class="preview-status"
+                               id="preview-status"
+                               aria-live="polite">
+                                Ready.
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <p class="preview-caption">
+                        Interactive interface illustration
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+        <section id="features">
+            <div class="container">
+
+                <h2 class="reveal">Features</h2>
+
+                <p class="section-description reveal">
+                    Create desktop applications using
+                    a straightforward development workflow.
+                </p>
+
+                <div class="features">
+
+                    <article class="feature reveal">
+                        <div class="feature-icon">
+                            <svg><use href="#window"/></svg>
+                        </div>
+                        <h3>Native interfaces</h3>
+                        <p>
+                            Build Windows applications with
+                            native interface components.
+                        </p>
+                    </article>
+
+                    <article class="feature reveal">
+                        <div class="feature-icon">
+                            <svg><use href="#code"/></svg>
+                        </div>
+                        <h3>XML layouts</h3>
+                        <p>
+                            Define windows, layouts and
+                            components using XML.
+                        </p>
+                    </article>
+
+                    <article class="feature reveal">
+                        <div class="feature-icon">
+                            <svg><use href="#braces"/></svg>
+                        </div>
+                        <h3>JSON styling</h3>
+                        <p>
+                            Customize colors, spacing,
+                            typography and visual states.
+                        </p>
+                    </article>
+
+                    <article class="feature reveal">
+                        <div class="feature-icon">
+                            <svg><use href="#bolt"/></svg>
+                        </div>
+                        <h3>JavaScript API</h3>
+                        <p>
+                            Handle events and update
+                            components through the Desky API.
+                        </p>
+                    </article>
+
+                    <article class="feature reveal">
+                        <div class="feature-icon">
+                            <svg><use href="#terminal"/></svg>
+                        </div>
+                        <h3>Developer Tools</h3>
+                        <p>
+                            Inspect application components
+                            and troubleshoot interface behavior.
+                        </p>
+                    </article>
+
+                    <article class="feature reveal">
+                        <div class="feature-icon">
+                            <svg><use href="#package"/></svg>
+                        </div>
+                        <h3>Application packaging</h3>
+                        <p>
+                            Package applications for
+                            distribution on Windows.
+                        </p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="getting-started">
+            <div class="container">
+
+                <h2 class="reveal">Getting started</h2>
+
+                <p class="section-description reveal">
+                    Create these three files inside your
+                    application directory.
+                </p>
+
+                <div class="editor reveal">
+
+                    <div class="editor-tabs"
+                         role="tablist"
+                         aria-label="Application files">
+
+                        <button class="tab active"
+                                role="tab"
+                                id="tab-xml"
+                                aria-selected="true"
+                                aria-controls="editor-panel"
+                                data-file="xml">
+                            app.xml
+                        </button>
+
+                        <button class="tab"
+                                role="tab"
+                                id="tab-json"
+                                aria-selected="false"
+                                aria-controls="editor-panel"
+                                data-file="json">
+                            style.json
+                        </button>
+
+                        <button class="tab"
+                                role="tab"
+                                id="tab-js"
+                                aria-selected="false"
+                                aria-controls="editor-panel"
+                                data-file="js">
+                            app.js
+                        </button>
+
+                    </div>
+
+                    <div class="editor-content"
+                         id="editor-panel"
+                         role="tabpanel"
+                         aria-labelledby="tab-xml">
+
+                        <button class="copy-button editor-copy"
+                                id="editor-copy">
+                            <svg><use href="#copy"/></svg>
+                            <span>Copy</span>
+                        </button>
+
+                        <pre><code id="code-display"></code></pre>
+
+                    </div>
+                </div>
+
+                <div class="reveal" style="margin-top:32px">
+
+                    <h3>Launch your application</h3>
+
+                    <div class="command">
+                        <pre><code>desky .</code></pre>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="api">
+            <div class="container">
+
+                <h2 class="reveal">Desky API</h2>
+
+                <p class="section-description reveal">
+                    Access components by ID and manage
+                    their behavior using JavaScript.
+                </p>
+
+                <div class="table-wrapper reveal">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td><code>desky.get(id)</code></td>
+                                <td>Access a component</td>
+                            </tr>
+                            <tr>
+                                <td><code>on(event, callback)</code></td>
+                                <td>Register an event listener</td>
+                            </tr>
+                            <tr>
+                                <td><code>off(event, callback)</code></td>
+                                <td>Remove an event listener</td>
+                            </tr>
+                            <tr>
+                                <td><code>setText(value)</code></td>
+                                <td>Update component text</td>
+                            </tr>
+                            <tr>
+                                <td><code>setStyle(value)</code></td>
+                                <td>Update component styles</td>
+                            </tr>
+                            <tr>
+                                <td><code>setVisible(value)</code></td>
+                                <td>Change component visibility</td>
+                            </tr>
+                            <tr>
+                                <td><code>setEnabled(value)</code></td>
+                                <td>Enable or disable a component</td>
+                            </tr>
+                            <tr>
+                                <td><code>setValue(value)</code></td>
+                                <td>Update component value</td>
+                            </tr>
+                            <tr>
+                                <td><code>setItems(items)</code></td>
+                                <td>Update dropdown items</td>
+                            </tr>
+                            <tr>
+                                <td><code>setSelectedIndex(index)</code></td>
+                                <td>Change selection</td>
+                            </tr>
+                            <tr>
+                                <td><code>setSource(source)</code></td>
+                                <td>Update image source</td>
+                            </tr>
+                            <tr>
+                                <td><code>setRows(rows)</code></td>
+                                <td>Update table content</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <p class="section-description reveal"
+                   style="margin-top:20px">
+                    Method availability depends on
+                    the component type.
+                </p>
+
+            </div>
+        </section>
+
+        <section id="packaging">
+            <div class="container">
+
+                <h2 class="reveal">Package your application</h2>
+
+                <p class="section-description reveal">
+                    Prepare your application for Windows distribution.
+                </p>
+
+                <div class="packaging-grid">
+
+                    <div class="reveal">
+
+                        <h3>Windows executable</h3>
+
+                        <p>
+                            Package your application with
+                            its required resources.
+                        </p>
+
+                        <div class="command">
+                            <pre><code>desky pack</code></pre>
+                        </div>
+
+                    </div>
+
+                    <div class="reveal">
+
+                        <h3>Windows installer</h3>
+
+                        <p>
+                            Generate an MSI installer using
+                            a compatible WiX Toolset installation.
+                        </p>
+
+                        <div class="command">
+                            <pre><code>desky pack --msi</code></pre>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="requirements">
+            <div class="container">
+
+                <h2 class="reveal">System requirements</h2>
+
+                <ul class="requirements reveal">
+                    <li>Windows 10 or Windows 11</li>
+                    <li>x64 processor architecture</li>
+                    <li>Node.js and npm</li>
+                    <li>WiX Toolset for MSI packaging</li>
+                </ul>
+
+                <div class="reveal" style="margin-top:32px">
+
+                    <h3>Update Desky</h3>
+
+                    <div class="command">
+                        <pre><code>npm update -g desky-appengine</code></pre>
+                    </div>
+
+                    <h3>Uninstall Desky</h3>
+
+                    <div class="command">
+                        <pre><code>npm uninstall -g desky-appengine</code></pre>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+
+            <span>Desky AppEngine. Developed by Carbonslate.</span>
+
+            <div class="footer-links">
+
+                <a href="https://www.npmjs.com/package/desky-appengine"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    npm
+                </a>
+
+                <a href="#getting-started">Documentation</a>
+
+                <span>MIT License</span>
+
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme management
+
+        const root = document.documentElement;
+        const themeTrigger = document.getElementById("theme-trigger");
+        const themeMenu = document.getElementById("theme-menu");
+        const themeIcon = document.getElementById("theme-icon");
+        const themeLabel = document.getElementById("theme-label");
+
+        const themes = {
+            light: {
+                label: "Light",
+                icon: "#sun"
+            },
+            dark: {
+                label: "Dark",
+                icon: "#moon"
+            },
+            system: {
+                label: "System",
+                icon: "#monitor"
+            }
+        };
+
+        function setTheme(theme) {
+            if (!Object.hasOwn(themes, theme)) {
+                theme = "system";
+            }
+
+            root.dataset.theme = theme;
+
+            try {
+                localStorage.setItem("desky-theme", theme);
+            } catch {}
+
+            themeIcon.setAttribute("href", themes[theme].icon);
+            themeLabel.textContent = themes[theme].label;
+
+            document.querySelectorAll(".theme-option")
+                .forEach(option => {
+                    const selected =
+                        option.dataset.themeValue === theme;
+
+                    option.classList.toggle("selected", selected);
+                    option.setAttribute("aria-pressed", selected);
+                });
+        }
+
+        function toggleThemeMenu(force) {
+            const open = typeof force === "boolean"
+                ? force
+                : !themeMenu.classList.contains("open");
+
+            themeMenu.classList.toggle("open", open);
+            themeTrigger.setAttribute("aria-expanded", open);
+        }
+
+        themeTrigger.addEventListener("click", () => {
+            toggleThemeMenu();
+        });
+
+        document.querySelectorAll(".theme-option")
+            .forEach(option => {
+                option.addEventListener("click", () => {
+                    setTheme(option.dataset.themeValue);
+                    toggleThemeMenu(false);
+                    themeTrigger.focus();
+                });
+            });
+
+        document.addEventListener("click", event => {
+            if (!event.target.closest("#theme-wrapper")) {
+                toggleThemeMenu(false);
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" &&
+                themeMenu.classList.contains("open")) {
+                toggleThemeMenu(false);
+                themeTrigger.focus();
+            }
+        });
+
+        setTheme(root.dataset.theme || "system");
+
+        // Application examples
+
+        const files = {
+            xml: `<Window title="My Application" width="600" height="400">
+    <StackPanel id="container">
+        <Text id="heading">Hello, Desky!</Text>
+        <Button id="button">Click me</Button>
+        <Text id="output">Ready.</Text>
+    </StackPanel>
+</Window>`,
+
+            json: `{
+  "Window": {
+    "background": "#18181B"
+  },
+  "#container": {
+    "margin": 24,
+    "gap": 16
+  },
+  "Text": {
+    "foreground": "#FFFFFF",
+    "fontSize": 16
+  },
+  "#heading": {
+    "fontSize": 28,
+    "fontWeight": "bold"
+  },
+  "Button": {
+    "background": "#2563EB",
+    "foreground": "#FFFFFF",
+    "borderRadius": 8,
+    "padding": 12
+  }
+}`,
+
+            js: `desky.get("button").on("click", () => {
+    desky.get("output").setText("Hello from Desky!");
+});`
+        };
+
+        let currentFile = "xml";
+
+        const display = document.getElementById("code-display");
+        const tabs = Array.from(document.querySelectorAll(".tab"));
+
+        function showFile(file) {
+            if (!Object.hasOwn(files, file)) return;
+
+            currentFile = file;
+            display.textContent = files[file];
+
+            display.classList.remove("code-animation");
+            void display.offsetWidth;
+            display.classList.add("code-animation");
+
+            tabs.forEach(tab => {
+                const selected = tab.dataset.file === file;
+
+                tab.classList.toggle("active", selected);
+                tab.setAttribute("aria-selected", selected);
+                tab.tabIndex = selected ? 0 : -1;
+            });
+
+            document.getElementById("editor-panel")
+                .setAttribute("aria-labelledby", `tab-${file}`);
+        }
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => {
+                showFile(tab.dataset.file);
+            });
+
+            tab.addEventListener("keydown", event => {
+                let next;
+
+                if (event.key === "ArrowRight") {
+                    next = (index + 1) % tabs.length;
+                } else if (event.key === "ArrowLeft") {
+                    next = (index - 1 + tabs.length) % tabs.length;
+                } else if (event.key === "Home") {
+                    next = 0;
+                } else if (event.key === "End") {
+                    next = tabs.length - 1;
+                } else {
+                    return;
+                }
+
+                event.preventDefault();
+                showFile(tabs[next].dataset.file);
+                tabs[next].focus();
+            });
+        });
+
+        showFile("xml");
+
+        // Clipboard
+
+        const copyTimers = new WeakMap();
+
+        async function copyText(text, button) {
+            const label = button.querySelector("span");
+            const icon = button.querySelector("use");
+
+            clearTimeout(copyTimers.get(button));
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const input = document.createElement("textarea");
+
+                    input.value = text;
+                    input.style.position = "fixed";
+                    input.style.opacity = "0";
+
+                    document.body.appendChild(input);
+                    input.select();
+
+                    let copied;
+
+                    try {
+                        copied = document.execCommand("copy");
+                    } finally {
+                        input.remove();
+                    }
+
+                    if (!copied) {
+                        throw new Error("Clipboard unavailable");
+                    }
+                }
+
+                label.textContent = "Copied";
+                icon.setAttribute("href", "#check");
+
+            } catch {
+                label.textContent = "Copy failed";
+            }
+
+            copyTimers.set(button, setTimeout(() => {
+                label.textContent = "Copy";
+                icon.setAttribute("href", "#copy");
+            }, 1800));
+        }
+
+        document.querySelectorAll("[data-copy]")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    copyText(button.dataset.copy, button);
+                });
+            });
+
+        document.getElementById("editor-copy")
+            .addEventListener("click", event => {
+                copyText(files[currentFile], event.currentTarget);
+            });
+
+        // Interactive interface illustration
+
+        document.getElementById("preview-form")
+            .addEventListener("submit", event => {
+                event.preventDefault();
+
+                const name = document
+                    .getElementById("preview-name")
+                    .value.trim();
+
+                const status =
+                    document.getElementById("preview-status");
+
+                status.textContent = name
+                    ? `Hello, ${name}!`
+                    : "Please enter your name.";
+
+                status.classList.remove("code-animation");
+                void status.offsetWidth;
+                status.classList.add("code-animation");
+            });
+
+        // Scroll reveal animations
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        if ("IntersectionObserver" in window &&
+            !reducedMotion.matches) {
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.08
+            });
+
+            document.body.classList.add("animations-enabled");
+
+            document.querySelectorAll(".reveal")
+                .forEach(element => observer.observe(element));
+        }
+    </script>
+
+</body>
+</html>
